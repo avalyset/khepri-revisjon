@@ -12,7 +12,6 @@ authors:
     orcid: "https://orcid.org/0009-0001-9188-6788"
     affiliation: "EcoDeco AS"
 version: "prereg-v1"
-date-released: "2026-12-02"
 license: [Apache-2.0, CC-BY-4.0]
 repository-code: "https://github.com/avalyset/khepri-revisjon"
 keywords: [electricity data, data revisions, ENTSO-E, Elhub, carbon intensity, preregistration]

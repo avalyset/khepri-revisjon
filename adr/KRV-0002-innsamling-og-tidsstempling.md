@@ -18,9 +18,9 @@
 
 Sonene er NO1–NO5, SE1–SE4, DK1, DK2 og FI.
 
-**Månedsbiter.** Vinduet deles ved månedsskifter i UTC (DOK-01: A75 tar høyst én måned). Vinduet gir tre eller fire biter, avhengig av dato. Elhub deles på samme datoer. Elhub tolker datoene i norsk tid, så kantene ligger ikke på samme klokkeslett som hos ENTSO-E.
+**Månedsbiter.** Vinduet deles ved månedsskifter i UTC (DOK-01: A75 tar høyst én måned). Vinduet gir to til fire biter, avhengig av dato. Elhub deles på samme datoer. Elhub tolker datoene i norsk tid, så kantene ligger ikke på samme klokkeslett som hos ENTSO-E.
 
-**Tempo.** Én forespørsel om gangen, 5 sekunder mellom hver. Over 250 kall gjør at kjøringen varer omtrent en halvtime eller mer.
+**Tempo.** Én forespørsel om gangen, 5 sekunder mellom hver. Med tre biter er det 271 kall. Prøvehentingen 02.12.2026 tok 85 minutter, fordi ENTSO-E svarte på 11–16 sekunder i snitt. Med fire biter (361 kall) kan taket på 110 minutter bli for lavt.
 
 **Nye forsøk (DOK-03).** Ved 500, 502, 503, 504, 599 og nettverksfeil: 20 sekunders pause, høyst 3 nye forsøk. Ved 429: 90 sekunder, høyst 3. 400 regnes som forbigående bare når svaret viser tjenerens eget tidsavbrudd. Andre feil prøves ikke igjen. Samlet tak for kjøringen er 110 minutter.
 
@@ -28,9 +28,9 @@ Sonene er NO1–NO5, SE1–SE4, DK1, DK2 og FI.
 
 **Lagring.** Kroppen i hvert svar lagres uendret, gzippet, i `~/khepri-revisjon-data/YYYY-MM-DD/`. Datoen er lokal startdato. Feilsvar lagres også. Finnes mappen fra før, stopper jobben; ingenting overskrives.
 
-**Logg.** `requests.tsv` har fil, kilde, start, slutt, HTTP-status, forsøk, bytes og sha256 av det ukomprimerte svaret. `run.json` har start, slutt og sum. Nøkkelen skrives aldri. URL-er med nøkkel logges aldri.
+**Logg.** `requests.tsv` har fil, kilde, start, slutt, HTTP-status, forsøk, bytes og sha256 av det ukomprimerte svaret. `run.json` har start, slutt på forespørslene og sum. `runs.jsonl` får én linje per kjøring, med stempel og speil. Nøkkelen skrives aldri. URL-er med nøkkel logges aldri.
 
-**Stempel.** `SHA256SUMS` lister sha256 for alle filene i mappen. Den stemples med `ots stamp`. Feiler stempelet, beholdes dataene, og feilen står i `run.json`.
+**Stempel.** `SHA256SUMS` lister sha256 for alle filene i mappen. Den stemples med `ots stamp`. Feiler stempelet, beholdes dataene, og feilen står i `runs.jsonl` i datamappen.
 
 **Speil.** Mappen kopieres til `/Volumes/Vault/khepri-revisjon-data/` når Vault er montert og har minst 1 GB ledig. Mangler tidligere dager der, kopieres de i samme slengen.
 

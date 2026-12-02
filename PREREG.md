@@ -61,22 +61,22 @@ Everything left out is counted by zone, type and reason.
 
 **Value history.** For each series and hour we keep the value in every retrieval where the hour is complete.
 
-**Main cohort.** Hours delivered in the first 24 delivery days of the study, UTC, counted from the day after the first retrieval. Each is followed until it is 32 days old.
+**Main cohort.** Hours delivered in the first 22 delivery days of the study, UTC, counted from the day after the first retrieval. On the 56-day schedule the last of these hours is 32 days old just before the final retrieval. If the final retrieval is missing, the hours that were not followed to 32 days are counted and reported.
 
 **M1 Share changed.** Share of cohort hours whose value differs between any two consecutive successful retrievals, per zone and type, and overall.
 - Changed means an absolute difference above 0.001 MW. (proposed, to be confirmed by the author before deposit)
 - Sensitivity: at least 1 MW; and at least 1 % of the first value. (proposed, to be confirmed by the author before deposit)
-- "Appeared" after the first complete sight of the zone-hour, and "disappeared", are reported next to it.
+- "Appeared" means that a series had no complete value for the hour while another series in the same zone and document had one, and got one later. "Disappeared" is the opposite. Both are reported next to M1.
 
-**M2 Size.** For changed hours: last value minus first value, and the largest step. Median, 5th, 25th, 75th and 95th percentile and maximum, in MW. Relative size only when the first value is at least 5 MW. (proposed, to be confirmed by the author before deposit)
+**M2 Size.** For changed hours: last value minus first value, and the largest step. Median, 5th, 25th, 75th and 95th percentile and maximum, in MW (kWh for the data-centre series). Relative size only when the first value is at least 5 MW. (proposed, to be confirmed by the author before deposit)
 
-**M3 Delay.** Age of the hour when a change is first seen: retrieval time minus the end of the hour. The change happened between two retrievals, so both ends are reported. Share of all changes seen within 2, 7 and 32 days.
+**M3 Delay.** Age of the hour when a change is first seen: retrieval time minus the end of the hour. Retrieval time is the end time of that request in `requests.tsv`. The change happened between two retrievals, so both ends are reported. Share of all changes seen within 2, 7 and 32 days.
 
 **M4 Carbon intensity.** Zones NO1–NO5 and SE1–SE4. Khepri v1.5, tag v1.5, commit 9e2214f, `src/khepri/ci.py` unchanged (sha256 47c8a514af291a9eea5634e19e0444b0e5ef3272229b07472d620ee928268bd5).
-- Period: the main cohort's 24 delivery days, as one period.
+- Period: the main cohort's 22 delivery days, as one period.
 - First: the value at the first retrieval where the hour is complete. Last: the value at the last retrieval where the hour is at most 32 days old.
 - Change = last minus first, in g CO2e/kWh and in percent of first. Coverage is reported for both.
-- Khepri's materiality rule (ADR-0002) is written for a year. Here it is applied to 24 days. This is a limit of the study, and a type that changes side is reported.
+- Khepri's materiality rule (ADR-0002) is written for a year. Here it is applied to 22 days. This is a limit of the study, and a type that changes side is reported.
 - The thresholds below were chosen from yearly figures. Shorter periods can move more.
 
 | Level | Change in carbon intensity | Reason |
@@ -107,7 +107,7 @@ H1 applies to old values only, because earlier work shows that recent values do 
 - Changes after 60 days, and changes undone between two retrievals, are not seen.
 - Values already published at the first retrieval have an unknown earlier history.
 - One computer. Missing days are possible.
-- Retrieval starts at 06:17 local time and takes about half an hour or more, so series are not read at the same second.
+- Retrieval starts at 06:17 local time. The trial took 85 minutes, so series are not read at the same second.
 - Timestamps show that the list of files existed. They do not show that the source was right.
 - For the pilot, some retrieval dates come from file modification times. Archive files have not been opened.
 

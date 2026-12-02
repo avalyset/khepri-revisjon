@@ -15,7 +15,7 @@ Once a day it saves the raw answers from ENTSO-E (A75, A65, A11) and Elhub for t
 The ADRs are in Norwegian. The plan is in English.
 
 ## Requirements
-- macOS, and Python 3.9 or newer. The collector uses only the standard library.
+- macOS and Python 3. Tested with Python 3.15 only. The collector uses only the standard library.
 - `ots` (OpenTimestamps client) at `/opt/homebrew/bin/ots`.
 - An ENTSO-E API key in `~/.config/khepri/entsoe.env`, as `ENTSOE_API_TOKEN=...`. The key is never written to logs or data files.
 
@@ -30,7 +30,7 @@ Daily run, as launchd does it:
 
     python3 -I src/collect.py
 
-Each run makes a new folder under `~/khepri-revisjon-data/`. A run takes about half an hour or more, because it waits 5 seconds between requests. It stops if the folder exists.
+Each run makes a new folder under `~/khepri-revisjon-data/`. The trial run made 271 requests and took 85 minutes. The collector waits 5 seconds between requests. It stops if the folder exists.
 
 | File | Content |
 |---|---|
