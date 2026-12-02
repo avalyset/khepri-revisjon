@@ -1,0 +1,11 @@
+python 3.12.13, pandas 3.0.2, numpy 2.4.2
+NO1 published 23.31 reproduced 23.31 (23.3116) coverage 100.0 % MATCH
+NO2 published 23.85 reproduced 23.85 (23.8513) coverage 87.7 % MATCH
+NO3 published 21.46 reproduced 21.46 (21.4572) coverage 93.8 % MATCH
+NO4 published 39.65 reproduced 39.65 (39.6468) coverage 100.0 % MATCH
+NO5 published 24.46 reproduced 24.46 (24.4562) coverage 93.6 % MATCH
+SE1 published 20.63 reproduced 20.63 (20.6346) coverage 100.0 % MATCH
+SE2 published 20.11 reproduced 20.11 (20.1096) coverage 100.0 % MATCH
+SE3 published 14.53 reproduced 14.53 (14.5265) coverage 100.0 % MATCH
+SE4 published 17.42 reproduced 17.42 (17.4172) coverage 100.0 % MATCH
+9 of 9 match
