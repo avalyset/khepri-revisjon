@@ -2,7 +2,7 @@
 
 **Author:** Eirik Botten Nicolaysen, EcoDeco AS, ORCID 0009-0001-9188-6788
 **Version:** prereg-v1, 2 December 2026
-**Status:** Locked before the first scheduled retrieval. The author decided the main thresholds and the hypotheses. The kWh limits for the data-centre series are a unit conversion made when the code was written.
+**Status:** Locked before the first scheduled retrieval. The author decided the thresholds and the hypotheses, including three choices: "older than 32 days" means 33 days or more, H1 covers only the nine Khepri zones, and the kWh limits only define change in the descriptive data-centre series.
 
 ## 1. Questions
 
@@ -89,11 +89,11 @@ An hour that is incomplete in a document is treated as not seen in it.
 
 The thresholds come from yearly figures. Shorter periods can move more.
 
-**Descriptive only.** DK1, DK2, FI, A65, A11 and the Elhub series: share changed, size, and age at change, in MW. The daily data-centre series uses kWh per day and the same method, with "changed" above 1 kWh, sensitivity at 1,000 kWh and 1 %, and relative change from 5,000 kWh. Carbon intensity is only calculated for the nine Khepri zones.
+**Descriptive only.** DK1, DK2, FI, A65, A11 and the Elhub series: share changed, size, and age at change, in MW. The daily data-centre series uses kWh per day and the same method, with "changed" above 1 kWh, sensitivity at 1,000 kWh and 1 %, and relative change from 5,000 kWh. These kWh limits only define change in this descriptive series. No hypothesis uses them. Carbon intensity is only calculated for the nine Khepri zones.
 
 ## 7. Hypotheses
 
-**H1.** Under 1 % of the A75 hourly values change after they are older than 32 days. Zones NO1–NO5 and SE1–SE4, all series. The population is every series and hour seen in at least two retrievals with an age above 32 days. The first and last of these values are compared. Changed means above 0.001 MW. Changes in recent hours (32 days or less) are reported without a hypothesis: the first and last values seen at an age of 32 days or less are compared.
+**H1.** Under 1 % of the A75 hourly values change after they are older than 32 days. Only the nine Khepri zones (NO1–NO5, SE1–SE4), all series. The population is every series and hour seen in at least two retrievals with an age above 32 days. The first and last of these values are compared. Changed means above 0.001 MW. Changes in recent hours (32 days or less) are reported without a hypothesis: the first and last values seen at an age of 32 days or less are compared.
 
 **H2.** In each of the nine Khepri zones (NO1–NO5, SE1–SE4), production-based carbon intensity on the first observed values differs by under 0.60 g CO2e/kWh from carbon intensity on the last observed values, over the same set of hours (M4).
 
