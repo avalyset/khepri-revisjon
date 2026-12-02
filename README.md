@@ -1,4 +1,4 @@
-Status 2 December 2026: The prospective daily collection described in prereg-v1 was stopped on 2 December 2026, before the first scheduled retrieval. No retrieved versions have been compared. The design is being revised to a retrospective vintage analysis.
+Status 2 December 2026: The prospective collection in prereg-v1 was stopped before the first scheduled retrieval. An exploratory pilot (vintages of 29 June and 9 September 2026, ENTSO-E A75 for 2025, zones NO1–NO5 and SE1–SE4) found 0 revised hourly values out of 450,344 and no change in production-based carbon intensity. Revisions within the first months after the operating hour could not be observed. No confirmatory study is planned.
 
 # khepri-revisjon
 
