@@ -2,7 +2,7 @@
 
 Preregistered measurement of revisions in Nordic power data, and what they do to production-based carbon intensity.
 
-**Status, 2 December 2026:** The method is drafted. The preregistration is not deposited, and daily collection has not started.
+**Status:** The method is locked in the signed tag `prereg-v1`. Daily collection starts after deposit. There are no results in this tag.
 
 ## What it does
 Once a day it saves the raw answers from ENTSO-E (A75, A65, A11) and Elhub for the latest 60 days. Each day gets a list of file hashes with an OpenTimestamps stamp. Later, the same hour can be compared across days.
@@ -30,7 +30,7 @@ Daily run, as launchd does it:
 
     python3 -I src/collect.py
 
-Each run makes a new folder under `~/khepri-revisjon-data/`. The trial run made 271 requests and took 85 minutes. The collector waits 5 seconds between requests. It stops if the folder exists.
+Each run makes a new folder under `~/khepri-revisjon-data/`. The trial run made 271 requests and took 85 minutes. The collector waits 5 seconds between requests. A run is cut off after 180 minutes, and what is left is logged as "timeout". It stops if the folder exists.
 
 | File | Content |
 |---|---|
@@ -44,8 +44,14 @@ The launchd file in `launchd/` is not installed by this repository.
 ## Tests
 
     python3 -I tests/test_collect.py
+    uv run --no-project --python 3.12 --with pandas==3.0.2 --with numpy==2.4.2 python tests/test_analyse.py
 
-The tests use no network.
+The tests use no network and only made-up data. The second line needs Khepri v1.5 (tag v1.5) in `~/khepri-v15`, or in the folder named by `KHEPRI_V15`.
+
+## Analysis
+`src/analyse.py` is run once, after collection has ended:
+
+    uv run --no-project --python 3.12 --with pandas==3.0.2 --with numpy==2.4.2 python src/analyse.py --data ~/khepri-revisjon-data --khepri ~/khepri-v15 --start YYYY-MM-DD --out results --collection-has-ended
 
 ## Reproduce the check against Khepri v1.5
 
@@ -54,7 +60,7 @@ The tests use no network.
 It needs the archived June 2026 files, which are not in this repository.
 
 ## Not included
-Raw data are not in git. Analysis code is written after the plan is locked (see PREREG.md, section 9).
+Raw data are not in git. Code for the exploratory pilot is not written yet.
 
 ## Contribute or report a problem
 Open an issue in this repository.

@@ -1,6 +1,10 @@
+import csv
 import os
 import sys
+import tempfile
+import time
 import unittest
+from unittest import mock
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
@@ -46,6 +50,31 @@ class Collector(unittest.TestCase):
     def test_key_and_url_are_scrubbed(self):
         s = c.scrub("fail at https://x/?securityToken=abc key abc", "abc")
         self.assertNotIn("abc", s)
+
+    def test_run_stops_at_the_limit_and_logs_timeout(self):
+        todo = [(f"x{i}", "xml", "entsoe", "http://invalid", {}) for i in range(3)]
+
+        def slow(url, accept):
+            try:
+                if "x" not in slow.seen:
+                    slow.seen.add("x")
+                    return 200, b"<GL_MarketDocument>", ""
+                time.sleep(30)
+            except Exception:  # must not catch the run limit
+                return 0, b"", "caught"
+        slow.seen = set()
+        with tempfile.TemporaryDirectory() as d, mock.patch.multiple(
+                c, DATA=d, MAX_RUN=1, PAUSE=0, jobs=lambda now: todo, read_key=lambda: "KEY",
+                stamp=lambda f: "stamped", mirror=lambda: "copied 0"), \
+                mock.patch.object(c, "get", slow), \
+                mock.patch.object(c.fetch, "__defaults__", (slow, lambda s: None)):
+            t = time.time()
+            c.run("trial-")
+            self.assertLess(time.time() - t, 10)
+            day = [x for x in os.listdir(d) if x.startswith("trial-")][0]
+            with open(os.path.join(d, day, "requests.tsv")) as fh:
+                kinds = [r["kind"] for r in csv.DictReader(fh, delimiter="\t")]
+        self.assertEqual(kinds, ["data", "timeout", "timeout"])
 
     def test_kind(self):
         ack = b"<Acknowledgement_MarketDocument><Reason><code>999</code>"

@@ -3,7 +3,7 @@ message: "If you use this work, please cite it as below."
 title: "khepri-revisjon: preregistered measurement of revisions in Nordic power data"
 type: software
 abstract: >-
-  Preregistration and collector for a study of how often, how much and how late
+  Preregistration, collector and analysis code for a study of how often, how much and how late
   hourly Nordic power data change after publication, and how the changes move
   production-based carbon intensity per bidding zone.
 authors:
@@ -12,6 +12,7 @@ authors:
     orcid: "https://orcid.org/0009-0001-9188-6788"
     affiliation: "EcoDeco AS"
 version: "prereg-v1"
+date-released: "2026-12-02"
 license: [Apache-2.0, CC-BY-4.0]
 repository-code: "https://github.com/avalyset/khepri-revisjon"
 keywords: [electricity data, data revisions, ENTSO-E, Elhub, carbon intensity, preregistration]

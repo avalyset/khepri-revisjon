@@ -13,6 +13,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -33,7 +34,7 @@ ELHUB = "https://api.elhub.no/energy-data/v0/price-areas"
 DC = ("https://data.elhub.no/download/consumption_datacenter_per_mba_day/"
       "consumption_datacenter_per_mba_day-all-no-0000-00-00.csv")
 WINDOW_DAYS, PAUSE, RETRIES = 60, 5, 3
-BACKOFF_5XX, BACKOFF_429, TIMEOUT, MAX_RUN = 20, 90, 120, 110 * 60
+BACKOFF_5XX, BACKOFF_429, TIMEOUT, MAX_RUN = 20, 90, 120, 180 * 60
 TRANSIENT = {500, 502, 503, 504, 599}
 TRANSIENT_400 = (b"Timeout deadline", b"unexpected error occurred", b"I/O error")
 
@@ -50,6 +51,14 @@ BORDERS = [tuple(b.split("-")) for b in (
     "SE4-DE_LU SE4-PL SE4-LT DK1-DK2 DK1-DE_LU DK1-NL DK1-GB DK2-DE_LU FI-EE").split()]
 ELHUB_SETS = ["PRODUCTION_PER_GROUP_MBA_HOUR", "CONSUMPTION_PER_GROUP_MBA_HOUR",
               "LOSS_PER_MBA_HOUR", "EXCHANGE_PER_MBA_HOUR"]
+
+
+class RunTimeout(BaseException):
+    """The whole run has used its time. Not an Exception, so no request handler swallows it."""
+
+
+def _on_alarm(signum, frame):
+    raise RunTimeout()
 
 
 def chunks(start, end):
@@ -217,25 +226,35 @@ def run(prefix=""):
     os.mkdir(folder)  # fails if the day exists: nothing is overwritten
     rows, deadline = [], t0 + MAX_RUN
     todo = jobs(now)
-    for i, (stem, ext, source, base, params) in enumerate(todo):
-        if time.time() > deadline:
-            rows.append([stem, source, "", "", "", 0, 0, "", "not-run", "run time limit"])
-            continue
-        if i:
-            time.sleep(PAUSE)
-        q = {**params, "securityToken": key} if source == "entsoe" else params
-        url = base + ("?" + urllib.parse.urlencode(q) if q else "")
-        a = utc()
-        status, body, err, tries = fetch(url, "*/*", deadline)
-        b = utc()
-        name = f"{stem}.{ext}.gz"
-        raw = body
-        if key.encode() in raw:  # never store the key
-            raw, err = b"", "body held the key, dropped"
-        with open(os.path.join(folder, name), "xb") as fh:
-            fh.write(gzip.compress(raw, 6, mtime=0))
-        rows.append([name, source, a, b, status, tries, len(raw),
-                     hashlib.sha256(raw).hexdigest(), kind(source, status, raw), scrub(err, key)])
+    done, timed_out = 0, False
+    old = signal.signal(signal.SIGALRM, _on_alarm)
+    signal.setitimer(signal.ITIMER_REAL, MAX_RUN)
+    try:
+        for i, (stem, ext, source, base, params) in enumerate(todo):
+            if i:
+                time.sleep(PAUSE)
+            q = {**params, "securityToken": key} if source == "entsoe" else params
+            url = base + ("?" + urllib.parse.urlencode(q) if q else "")
+            a = utc()
+            status, body, err, tries = fetch(url, "*/*", deadline)
+            b = utc()
+            name = f"{stem}.{ext}.gz"
+            raw = body
+            if key.encode() in raw:  # never store the key
+                raw, err = b"", "body held the key, dropped"
+            with open(os.path.join(folder, name), "xb") as fh:
+                fh.write(gzip.compress(raw, 6, mtime=0))
+            rows.append([name, source, a, b, status, tries, len(raw),
+                         hashlib.sha256(raw).hexdigest(), kind(source, status, raw), scrub(err, key)])
+            done = i + 1
+    except RunTimeout:
+        timed_out = True
+        rows = rows[:done]
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, old)
+    for stem, ext, source, _, _ in todo[done:]:
+        rows.append([f"{stem}.{ext}.gz", source, "", "", "", 0, 0, "", "timeout", "run time limit"])
     with open(os.path.join(folder, "requests.tsv"), "x", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh, delimiter="\t")
         w.writerow("file source started_utc ended_utc status tries bytes sha256 kind error".split())
@@ -245,11 +264,11 @@ def run(prefix=""):
         k = f"{r[4]} {r[8]}"
         count[k] = count.get(k, 0) + 1
     info = {"started_utc": started, "window_utc": [t.isoformat() for t in window(now)],
-            "requests_planned": len(todo), "status_counts": count, "ended_requests_utc": utc(),
+            "requests_planned": len(todo), "timeout": timed_out, "status_counts": count, "ended_requests_utc": utc(),
             "collector_sha256": sha(os.path.abspath(__file__))}
     with open(os.path.join(folder, "run.json"), "x", encoding="utf-8") as fh:
         json.dump(info, fh, indent=1)
-    result = {"folder": folder, "seconds": round(time.time() - t0), "counts": count,
+    result = {"folder": folder, "seconds": round(time.time() - t0), "timeout": timed_out, "counts": count,
               "ots": stamp(folder), "mirror": mirror()}
     with open(os.path.join(DATA, "runs.jsonl"), "a", encoding="utf-8") as fh:
         fh.write(json.dumps({"ended_utc": utc(), **result}) + "\n")

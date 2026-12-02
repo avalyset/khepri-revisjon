@@ -1,6 +1,6 @@
 # KRV-0001: Design av revisjonsmålingen
 
-- **Status:** Foreslått. Låses når PREREG.md deponeres.
+- **Status:** Vedtatt av Eirik 02.12.2026. Låst sammen med PREREG.md.
 - **Dato:** 2026-12-02
 
 ## Problem
@@ -16,6 +16,10 @@ Kraftdata rettes etter at de er publisert. Den som regner karbontall av dem, kan
 ## Beslutning
 1. **Bekreftende del:** daglige uttak framover i 8 uker. Metoden låses før første uttak.
 2. **Utforskende pilot:** uttakene fra 29.06.2026 og 09.09.2026 for leveringsåret 2025. Ingen hypoteser. Kjøres først etter at PREREG.md er deponert.
+
+3. **Sammenligning:** hver driftstime mot seg selv, første mot siste observerte verdi, over alle timer sett i minst to uttak med ulik dato. Alder er uttaksdato minus driftstime, i dager.
+4. **Terskler:** endret over 0,001 MW (vist også for 1 MW og 1 %), relativ endring fra 5 MW, karbon 0,05 g, 0,60 g og 15 %.
+5. **Hypoteser:** H1 gjelder A75-timer eldre enn 32 dager. H2 gjelder karbonintensiteten i de ni Khepri-sonene. Alt annet er beskrivende.
 
 ## Alternativer
 - **Bare to gamle uttak:** raskt, men svaret kan være delvis kjent, og endringer de første seks månedene synes ikke. Valgt bort som bekreftende del.
