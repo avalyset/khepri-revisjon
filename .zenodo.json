@@ -1,0 +1,17 @@
+{
+  "upload_type": "software",
+  "title": "khepri-revisjon: preregistered measurement of revisions in Nordic power data",
+  "version": "prereg-v1",
+  "creators": [
+    {"name": "Botten Nicolaysen, Eirik", "affiliation": "EcoDeco AS", "orcid": "0009-0001-9188-6788"}
+  ],
+  "description": "Preregistration and collector for a study of how often, how much and how late hourly Nordic power data (ENTSO-E A75, A65 and A11, and Elhub) change after publication, and how the changes move production-based carbon intensity per bidding zone. Daily collection starts after deposit. No results and no raw data are included. Use of AI: Drafting and code support: Claude Opus 5.5 (Anthropic). The author made the methodological choices, had every figure checked against its source, and is responsible for the content.",
+  "license": "cc-by-4.0",
+  "notes": "Code under Apache-2.0 (LICENSE). Text under CC BY 4.0 (LICENSE-DATA).",
+  "keywords": ["electricity data", "data revisions", "ENTSO-E", "Elhub", "carbon intensity", "preregistration"],
+  "related_identifiers": [
+    {"identifier": "10.5281/zenodo.23101127", "relation": "references", "resource_type": "software", "scheme": "doi"},
+    {"identifier": "10.5281/zenodo.24014891", "relation": "references", "scheme": "doi"},
+    {"identifier": "10.5281/zenodo.22893246", "relation": "references", "scheme": "doi"}
+  ]
+}

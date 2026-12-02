@@ -1,0 +1,68 @@
+# khepri-revisjon
+
+Preregistered measurement of revisions in Nordic power data, and what they do to production-based carbon intensity.
+
+**Status, 2 December 2026:** The method is drafted. The preregistration is not deposited, and daily collection has not started.
+
+## What it does
+Once a day it saves the raw answers from ENTSO-E (A75, A65, A11) and Elhub for the latest 60 days. Each day gets a list of file hashes with an OpenTimestamps stamp. Later, the same hour can be compared across days.
+
+- Plan: [PREREG.md](PREREG.md)
+- Design: [adr/KRV-0001](adr/KRV-0001-design.md)
+- Collection: [adr/KRV-0002](adr/KRV-0002-innsamling-og-tidsstempling.md)
+- Check against published Khepri v1.5 figures: [anker/](anker/)
+
+The ADRs are in Norwegian. The plan is in English.
+
+## Requirements
+- macOS, and Python 3.9 or newer. The collector uses only the standard library.
+- `ots` (OpenTimestamps client) at `/opt/homebrew/bin/ots`.
+- An ENTSO-E API key in `~/.config/khepri/entsoe.env`, as `ENTSOE_API_TOKEN=...`. The key is never written to logs or data files.
+
+The paths are constants at the top of `src/collect.py`.
+
+## Use
+One trial run, kept apart from the study:
+
+    python3 -I src/collect.py --trial
+
+Daily run, as launchd does it:
+
+    python3 -I src/collect.py
+
+Each run makes a new folder under `~/khepri-revisjon-data/`. A run takes about half an hour or more, because it waits 5 seconds between requests. It stops if the folder exists.
+
+| File | Content |
+|---|---|
+| `*.xml.gz`, `*.json.gz`, `*.csv.gz` | response bodies, unchanged |
+| `requests.tsv` | time, status, tries, size and sha256 per request |
+| `run.json` | window, start, end and counts |
+| `SHA256SUMS`, `SHA256SUMS.ots` | hashes and the stamp |
+
+The launchd file in `launchd/` is not installed by this repository.
+
+## Tests
+
+    python3 -I tests/test_collect.py
+
+The tests use no network.
+
+## Reproduce the check against Khepri v1.5
+
+    uv run --no-project --python 3.12 --with pandas==3.0.2 --with numpy==2.4.2 python anker/anker_v15.py <khepri v1.5> <khepri-data>
+
+It needs the archived June 2026 files, which are not in this repository.
+
+## Not included
+Raw data are not in git. Analysis code is written after the plan is locked (see PREREG.md, section 9).
+
+## Contribute or report a problem
+Open an issue in this repository.
+
+## License
+Code: Apache-2.0 (`LICENSE`). Text and the author's own data: CC BY 4.0 (`LICENSE-DATA`). Source data keep their own terms.
+
+## Use of AI
+Drafting and code support: Claude Opus 5.5 (Anthropic).
+
+The author made the methodological choices, had every figure checked against its source, and is responsible for the content.
