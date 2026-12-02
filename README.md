@@ -1,8 +1,10 @@
+Status 2 December 2026: The prospective daily collection described in prereg-v1 was stopped on 2 December 2026, before the first scheduled retrieval. No retrieved versions have been compared. The design is being revised to a retrospective vintage analysis.
+
 # khepri-revisjon
 
 Preregistered measurement of revisions in Nordic power data, and what they do to production-based carbon intensity.
 
-**Status:** The method is locked in the signed tag `prereg-v1`. Daily collection starts after deposit. There are no results in this tag.
+**Status:** The method is locked in the signed tag `prereg-v1`. There are no results in this tag.
 
 ## What it does
 Once a day it saves the raw answers from ENTSO-E (A75, A65, A11) and Elhub for the latest 60 days. Each day gets a list of file hashes with an OpenTimestamps stamp. Later, the same hour can be compared across days.
